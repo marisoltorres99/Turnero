@@ -1,32 +1,64 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask import Blueprint, render_template, request, redirect, url_for, abort
 from models.turno import Turno
 from models.cliente import Cliente
 from models.servicio import Servicio
-from models.estados_turno import EstadoTurno
+from models.estados_turno import EstadoTurno, ESTADOS_ACTIVOS
 from models.db import db
 
 turnos_bp = Blueprint("turno", __name__, url_prefix="/turnos")
 
-ESTADOS_ACTIVOS = (EstadoTurno.PENDIENTE, EstadoTurno.CONFIRMADO)
+def _duracion(minutos):
+    # Un servicio sin duracion valida ocupa igual al menos un minuto.
+    return timedelta(minutes=max(minutos or 0, 1))
 
 def _verificar_superposicion(fecha_hora, cliente_id, servicio_id, turno_id=None):
     cliente_id = int(cliente_id)
     servicio_id = int(servicio_id)
 
+    servicio = db.session.get(Servicio, servicio_id)
+    if not servicio:
+        return "El servicio seleccionado no existe."
+
+    fin = fecha_hora + _duracion(servicio.duracion_minutos)
+
+    # Un turno existente solo puede pisar el nuevo si empezo hace menos que la duracion mas larga.
+    duracion_maxima = db.session.query(db.func.max(Servicio.duracion_minutos)).scalar()
+
     query = Turno.query.filter(
-        Turno.fecha_hora == fecha_hora,
         Turno.estado.in_(ESTADOS_ACTIVOS),
+        Turno.fecha_hora < fin,
+        Turno.fecha_hora > fecha_hora - _duracion(duracion_maxima),
+        db.or_(Turno.servicio_id == servicio_id, Turno.cliente_id == cliente_id),
     )
     if turno_id is not None:
         query = query.filter(Turno.id != turno_id)
 
-    if query.filter(Turno.servicio_id == servicio_id).first():
-        return "Ya hay un turno pendiente o confirmado para ese servicio en esa fecha y hora."
+    conflicto_servicio = None
+    conflicto_cliente = None
+    for otro in query.order_by(Turno.fecha_hora):
+        fin_otro = otro.fecha_hora + _duracion(otro.servicio.duracion_minutos)
+        if not (otro.fecha_hora < fin and fecha_hora < fin_otro):
+            continue
+        if otro.servicio_id == servicio_id and not conflicto_servicio:
+            conflicto_servicio = (otro.fecha_hora, fin_otro)
+        if otro.cliente_id == cliente_id and not conflicto_cliente:
+            conflicto_cliente = (otro.fecha_hora, fin_otro)
 
-    if query.filter(Turno.cliente_id == cliente_id).first():
-        return "El cliente ya tiene un turno pendiente o confirmado en esa fecha y hora."
+    if conflicto_servicio:
+        inicio_otro, fin_otro = conflicto_servicio
+        return (
+            "Ya hay un turno pendiente o confirmado para ese servicio que se superpone "
+            f"con ese horario ({inicio_otro:%d/%m/%Y %H:%M} a {fin_otro:%H:%M})."
+        )
+
+    if conflicto_cliente:
+        inicio_otro, fin_otro = conflicto_cliente
+        return (
+            "El cliente ya tiene un turno pendiente o confirmado que se superpone "
+            f"con ese horario ({inicio_otro:%d/%m/%Y %H:%M} a {fin_otro:%H:%M})."
+        )
 
     return None
 
@@ -96,13 +128,17 @@ def editar(id):
             error = _verificar_superposicion(fecha_hora, cliente_id, servicio_id, turno_id=turno.id)
 
         if error:
-            turno.fecha_hora = fecha_hora
-            turno.estado = estado
-            turno.observaciones = request.form["observaciones"]
-            turno.cliente_id = cliente_id
-            turno.servicio_id = servicio_id
+            # Turno transitorio (fuera de la sesion) solo para volver a mostrar lo enviado;
+            # el turno persistido no se toca, asi nada invalido puede llegar a la base.
+            datos_enviados = Turno(
+                fecha_hora=fecha_hora,
+                estado=estado,
+                observaciones=request.form["observaciones"],
+                cliente_id=int(cliente_id),
+                servicio_id=int(servicio_id),
+            )
             return render_template(
-                "turnos/form.html", turno=turno, clientes=clientes, servicios=servicios, error=error,
+                "turnos/form.html", turno=datos_enviados, clientes=clientes, servicios=servicios, error=error,
             )
 
         turno.fecha_hora = fecha_hora

@@ -5,7 +5,7 @@ from flask_migrate import Migrate
 from models.cliente import Cliente
 from models.servicio import Servicio
 from models.turno import Turno
-from models.estados_turno import EstadoTurno
+from models.estados_turno import ESTADOS_ACTIVOS
 from routes.clientes_routes import cliente_bp
 from routes.servicios_routes import servicio_bp
 from routes.turnos_routes import turnos_bp
@@ -20,8 +20,6 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
 
 migrate = Migrate(app, db)
-
-ESTADOS_ACTIVOS = (EstadoTurno.PENDIENTE, EstadoTurno.CONFIRMADO)
 
 @app.route("/")
 def inicio():
