@@ -6,7 +6,7 @@ servicio_bp = Blueprint("servicio", __name__, url_prefix="/servicios")
 
 @servicio_bp.route("/")
 def listar():
-    servicios = Servicio.query.all()
+    servicios = Servicio.query.order_by(Servicio.activo.desc(), Servicio.nombre).all()
     return render_template("servicios/listado.html", servicios=servicios)
 
 @servicio_bp.route("/nuevo", methods=["GET", "POST"])

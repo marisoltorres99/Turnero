@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from .db import db
 from .estados_turno import EstadoTurno
 
@@ -10,3 +12,7 @@ class Turno(db.Model):
 
     cliente_id = db.Column(db.Integer, db.ForeignKey("cliente.id"), nullable=False)
     servicio_id = db.Column(db.Integer, db.ForeignKey("servicio.id"), nullable=False)
+
+    @property
+    def fecha_fin(self):
+        return self.fecha_hora + timedelta(minutes=self.servicio.duracion_minutos or 0)

@@ -1,36 +1,38 @@
 {% extends "base.html" %}
+{% import "macros.html" as ui %}
 
 {% block contenido %}
 
-<h1>
-    {% if servicio %}
-        Editar servicio
-    {% else %}
-        Nuevo servicio
-    {% endif %}
-</h1>
+{% call ui.tarjeta_formulario(
+        "Editar servicio" if servicio else "Nuevo servicio",
+        servicio.nombre if servicio else "Definí el servicio, cuánto dura y su precio.",
+        url_for('servicio.listar'), "Volver a servicios") %}
 
-<form method="POST">
-
-    <div>
-        <label>Nombre</label>
-        <input type="text" name="nombre" value="{{ servicio.nombre if servicio else '' }}" required>
+    <div class="row g-3">
+        <div class="col-12">
+            <label for="nombre" class="form-label">Nombre del servicio</label>
+            <input type="text" class="form-control" id="nombre" name="nombre"
+                   value="{{ servicio.nombre if servicio else '' }}" placeholder="Ej.: Lifting de pestañas" required autofocus>
+        </div>
+        <div class="col-sm-6">
+            <label for="duracion_minutos" class="form-label">Duración</label>
+            <div class="input-group">
+                <input type="number" class="form-control" id="duracion_minutos" name="duracion_minutos"
+                       value="{{ servicio.duracion_minutos if servicio else '' }}" min="1" step="1" placeholder="60" required>
+                <span class="input-group-text">min</span>
+            </div>
+            <div class="form-text">Se usa para evitar turnos superpuestos.</div>
+        </div>
+        <div class="col-sm-6">
+            <label for="precio" class="form-label">Precio</label>
+            <div class="input-group">
+                <span class="input-group-text">$</span>
+                <input type="number" class="form-control" id="precio" name="precio"
+                       value="{{ servicio.precio if servicio else '' }}" min="0" step="0.01" placeholder="0,00" required>
+            </div>
+        </div>
     </div>
 
-    <div>
-        <label>Duracion En Minutos</label>
-        <input type="text" name="duracion_minutos" value="{{ servicio.duracion_minutos if servicio else '' }}" required>
-    </div>
-
-    <div>
-        <label>Precio</label>
-        <input type="text" name="precio" value="{{ servicio.precio if servicio else '' }}">
-    </div>
-
-    <button type="submit">
-        Guardar
-    </button>
-
-</form>
+{% endcall %}
 
 {% endblock %}

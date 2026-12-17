@@ -1,0 +1,537 @@
+/*
+ * Tema visual de Turnero: rosas claros, blanco y tonos frescos, minimalista.
+ * Se apoya en Bootstrap 5.3 y solo sobreescribe sus variables y algunos componentes.
+ */
+
+:root {
+    /* Paleta */
+    --rosa-50: #FFFAFC;   /* fondo de pagina */
+    --rosa-100: #FDE8EF;  /* fondos suaves, hover */
+    --rosa-200: #F8D0DE;  /* bordes, separadores */
+    --rosa-400: #E58AAA;  /* detalles decorativos (no usar para texto) */
+    --rosa-600: #B54A72;  /* acciones principales (contraste AA con blanco) */
+    --rosa-700: #9E3D62;  /* hover de acciones, texto destacado */
+    --rosa-800: #8A3456;  /* texto sobre fondos rosa */
+
+    --menta-100: #E3F4EE; /* acento fresco */
+    --menta-700: #2F7A62;
+
+    --texto: #3D3A40;
+    --texto-suave: #6F6A75;
+
+    /* Variables de Bootstrap */
+    --bs-body-font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-color: var(--texto);
+    --bs-body-bg: var(--rosa-50);
+    --bs-secondary-color: var(--texto-suave);
+    --bs-border-color: var(--rosa-200);
+    --bs-border-radius: 0.75rem;
+    --bs-border-radius-sm: 0.5rem;
+    --bs-border-radius-lg: 1rem;
+    --bs-primary: var(--rosa-600);
+    --bs-primary-rgb: 181, 74, 114;
+    --bs-link-color: var(--rosa-600);
+    --bs-link-color-rgb: 181, 74, 114;
+    --bs-link-hover-color: var(--rosa-700);
+    --bs-link-hover-color-rgb: 158, 61, 98;
+    --bs-focus-ring-color: rgba(229, 138, 170, 0.35);
+}
+
+body {
+    font-weight: 300;
+    min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 500;
+    color: var(--texto);
+}
+
+strong, b {
+    font-weight: 500;
+}
+
+/* ---------- Barra de navegacion ---------- */
+
+.navbar-turnero {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--rosa-100);
+}
+
+.navbar-turnero .navbar-brand {
+    font-weight: 500;
+    color: var(--rosa-800);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.navbar-turnero .navbar-brand .marca-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background-color: var(--rosa-100);
+    color: var(--rosa-600);
+}
+
+.navbar-turnero .nav-link {
+    color: var(--texto-suave);
+    font-weight: 400;
+    border-radius: var(--bs-border-radius-sm);
+    padding: 0.4rem 0.9rem;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.navbar-turnero .nav-link:hover,
+.navbar-turnero .nav-link:focus-visible {
+    color: var(--rosa-700);
+    background-color: var(--rosa-50);
+}
+
+.navbar-turnero .nav-link.active {
+    color: var(--rosa-800);
+    background-color: var(--rosa-100);
+    font-weight: 500;
+}
+
+.navbar-turnero .navbar-toggler {
+    border-color: var(--rosa-200);
+}
+
+.navbar-turnero .navbar-toggler:focus {
+    box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+@media (max-width: 767.98px) {
+    .navbar-turnero .navbar-nav {
+        padding-top: 0.5rem;
+        gap: 0.25rem;
+    }
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+    font-weight: 400;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--rosa-600);
+    --bs-btn-border-color: var(--rosa-600);
+    --bs-btn-hover-bg: var(--rosa-700);
+    --bs-btn-hover-border-color: var(--rosa-700);
+    --bs-btn-active-bg: var(--rosa-800);
+    --bs-btn-active-border-color: var(--rosa-800);
+    --bs-btn-disabled-bg: var(--rosa-400);
+    --bs-btn-disabled-border-color: var(--rosa-400);
+    --bs-btn-focus-shadow-rgb: 229, 138, 170;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--rosa-600);
+    --bs-btn-border-color: var(--rosa-200);
+    --bs-btn-hover-color: var(--rosa-800);
+    --bs-btn-hover-bg: var(--rosa-100);
+    --bs-btn-hover-border-color: var(--rosa-200);
+    --bs-btn-active-color: var(--rosa-800);
+    --bs-btn-active-bg: var(--rosa-200);
+    --bs-btn-active-border-color: var(--rosa-200);
+    --bs-btn-focus-shadow-rgb: 229, 138, 170;
+}
+
+/* ---------- Formularios ---------- */
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--rosa-400);
+    box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+/* ---------- Tarjetas ---------- */
+
+.card {
+    --bs-card-border-color: var(--rosa-100);
+    --bs-card-bg: #FFFFFF;
+    box-shadow: 0 2px 12px rgba(181, 74, 114, 0.05);
+}
+
+/* ---------- Mensajes ---------- */
+
+.alert-danger {
+    --bs-alert-color: var(--rosa-800);
+    --bs-alert-bg: var(--rosa-100);
+    --bs-alert-border-color: var(--rosa-200);
+}
+
+.alert-success {
+    --bs-alert-color: var(--menta-700);
+    --bs-alert-bg: var(--menta-100);
+    --bs-alert-border-color: #C9E9DD;
+}
+
+/* ---------- Encabezado de pagina ---------- */
+
+.encabezado-pagina h1 {
+    letter-spacing: -0.01em;
+}
+
+/* ---------- Tablas ---------- */
+
+.tabla-turnero {
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: var(--rosa-50);
+    --bs-table-border-color: var(--rosa-100);
+}
+
+.tabla-turnero > :not(caption) > * > * {
+    padding: 0.9rem 1rem;
+    vertical-align: middle;
+}
+
+.tabla-turnero thead th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--texto-suave);
+    background-color: var(--rosa-50);
+    white-space: nowrap;
+}
+
+.tabla-turnero thead th:first-child { border-top-left-radius: var(--bs-border-radius); }
+.tabla-turnero thead th:last-child { border-top-right-radius: var(--bs-border-radius); }
+
+.tabla-turnero tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.tabla-turnero tbody tr:hover > * {
+    background-color: var(--rosa-50);
+}
+
+.tabla-turnero .celda-principal {
+    font-weight: 400;
+}
+
+.tabla-turnero .celda-observaciones span {
+    display: inline-block;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+
+/* Clientes y servicios inactivos, turnos cancelados */
+.fila-inactiva > td:not(.celda-acciones) {
+    color: var(--texto-suave);
+}
+
+.fila-inactiva .celda-principal {
+    text-decoration-color: var(--rosa-200);
+}
+
+/* En pantallas chicas cada fila se muestra como una ficha */
+@media (max-width: 767.98px) {
+    .tabla-apilable thead {
+        display: none;
+    }
+
+    .tabla-apilable tbody tr {
+        display: block;
+        padding: 1rem 1.1rem;
+        border-bottom: 1px solid var(--rosa-100);
+    }
+
+    .tabla-apilable tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .tabla-apilable.tabla-turnero > tbody > tr > td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.3rem 0;
+        border: 0;
+        text-align: right;
+    }
+
+    .tabla-apilable tbody td[data-label]::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-size: 0.8rem;
+        color: var(--texto-suave);
+        text-align: left;
+    }
+
+    .tabla-apilable.tabla-turnero > tbody > tr > td.celda-principal {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        font-weight: 500;
+        text-align: left;
+        padding-bottom: 0.5rem;
+    }
+
+    .tabla-apilable.tabla-turnero > tbody > tr > td.celda-acciones {
+        justify-content: flex-end;
+        padding-top: 0.75rem;
+    }
+
+    .tabla-turnero .celda-observaciones span {
+        max-width: 60vw;
+    }
+}
+
+/* ---------- Estado vacio ---------- */
+
+.estado-vacio-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background-color: var(--rosa-100);
+    color: var(--rosa-600);
+    font-size: 1.75rem;
+}
+
+/* ---------- Etiquetas de estado ---------- */
+
+.badge-estado {
+    display: inline-block;
+    padding: 0.3em 0.75em;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.badge-pendiente  { background-color: #FFF3DC; color: #845500; }
+.badge-confirmado { background-color: var(--menta-100); color: var(--menta-700); }
+.badge-realizado  { background-color: #EEE9FA; color: #5B4A8A; }
+.badge-cancelado  { background-color: #F1F0F2; color: var(--texto-suave); }
+
+/* ---------- Formularios (pantallas de alta y edicion) ---------- */
+
+.formulario-turnero {
+    max-width: 40rem;
+}
+
+.link-volver {
+    color: var(--texto-suave);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.link-volver:hover {
+    color: var(--rosa-700);
+}
+
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--texto);
+    margin-bottom: 0.35rem;
+}
+
+.form-label .opcional {
+    color: var(--texto-suave);
+    font-size: 0.8rem;
+}
+
+.form-control,
+.form-select {
+    border-color: var(--rosa-200);
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+}
+
+.form-control::placeholder {
+    color: #B3AEB8;
+}
+
+.input-group-text {
+    background-color: var(--rosa-50);
+    border-color: var(--rosa-200);
+    color: var(--texto-suave);
+}
+
+.acciones-formulario {
+    border-top: 1px solid var(--rosa-100);
+}
+
+.link-cancelar {
+    color: var(--texto-suave);
+    text-decoration: none;
+}
+
+.link-cancelar:hover {
+    color: var(--rosa-700);
+}
+
+/* ---------- Dashboard ---------- */
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Indicadores */
+.indicador .card-body {
+    padding: 1.1rem 1.25rem;
+}
+
+.indicador-icono {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.85rem;
+    font-size: 1.25rem;
+}
+
+.indicador-rosa    { background-color: var(--rosa-100); color: var(--rosa-600); }
+.indicador-ambar   { background-color: #FFF3DC; color: #845500; }
+.indicador-menta   { background-color: var(--menta-100); color: var(--menta-700); }
+.indicador-lavanda { background-color: #EEE9FA; color: #5B4A8A; }
+
+.indicador-valor {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.indicador-etiqueta {
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}
+
+@media (max-width: 575.98px) {
+    .indicador .card-body {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.6rem !important;
+    }
+
+    .indicador-valor {
+        font-size: 1.25rem;
+    }
+}
+
+/* Agenda de hoy */
+.agenda-item + .agenda-item {
+    margin-top: 0.5rem;
+}
+
+.agenda-link,
+.proximo-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--bs-border-radius);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.15s;
+}
+
+.agenda-link {
+    border: 1px solid var(--rosa-100);
+    border-left: 3px solid var(--rosa-200);
+}
+
+.agenda-link:hover,
+.proximo-link:hover {
+    background-color: var(--rosa-50);
+}
+
+.agenda-hora {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    width: 3.25rem;
+    line-height: 1.25;
+}
+
+.hora-inicio {
+    font-weight: 500;
+}
+
+.hora-fin {
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}
+
+.agenda-detalle {
+    flex-grow: 1;
+}
+
+.agenda-cliente {
+    font-weight: 400;
+}
+
+.agenda-servicio {
+    font-size: 0.85rem;
+    color: var(--texto-suave);
+}
+
+.agenda-item.en-curso .agenda-link {
+    background-color: var(--rosa-50);
+    border-color: var(--rosa-200);
+    border-left-color: var(--rosa-600);
+}
+
+.agenda-item.terminado .agenda-link {
+    border-left-color: #E4E2E6;
+}
+
+.agenda-item.terminado .agenda-hora,
+.agenda-item.terminado .agenda-cliente {
+    color: var(--texto-suave);
+}
+
+.badge-en-curso {
+    background-color: var(--rosa-600);
+    color: #FFFFFF;
+}
+
+/* Proximos dias */
+.proximos li + li {
+    border-top: 1px solid var(--rosa-100);
+}
+
+.proximo-link {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    border-radius: var(--bs-border-radius-sm);
+}
+
+.proximo-fecha {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    width: 4.5rem;
+    line-height: 1.25;
+}
+
+.proximo-dia {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--rosa-700);
+}
+
+.proximo-hora {
+    font-size: 0.8rem;
+    color: var(--texto-suave);
+}

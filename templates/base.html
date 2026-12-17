@@ -1,51 +1,71 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sistema de Turnos</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
 </head>
 <body>
 
-    <nav>
+    {% set secciones = [
+        ('inicio', 'inicio', 'Dashboard', 'bi-house'),
+        ('cliente', 'cliente.listar', 'Clientes', 'bi-people'),
+        ('servicio', 'servicio.listar', 'Servicios', 'bi-stars'),
+        ('turno', 'turno.listar', 'Turnos', 'bi-calendar-heart'),
+    ] %}
+    {% set seccion_actual = request.blueprint or request.endpoint %}
 
-        <div>
+    <nav class="navbar navbar-expand-md navbar-turnero sticky-top">
+        <div class="container">
 
-            <a href="/">
+            <a class="navbar-brand" href="{{ url_for('inicio') }}">
+                <span class="marca-icono"><i class="bi bi-flower1"></i></span>
                 Sistema de Turnos
             </a>
 
-            <div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+                    aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <ul>
-                    <li>
-                        <a href="{{ url_for('inicio') }}">
-                            Dashboard
+            <div class="collapse navbar-collapse" id="menu-principal">
+                <ul class="navbar-nav ms-auto">
+                    {% for clave, endpoint, nombre, icono in secciones %}
+                    <li class="nav-item">
+                        <a class="nav-link {% if seccion_actual == clave %}active{% endif %}"
+                           href="{{ url_for(endpoint) }}"
+                           {% if seccion_actual == clave %}aria-current="page"{% endif %}>
+                            <i class="bi {{ icono }} me-1"></i>{{ nombre }}
                         </a>
                     </li>
-                    <li>
-                        <a href="{{ url_for('cliente.listar') }}">
-                            Clientes
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ url_for('servicio.listar') }}">
-                            Servicios
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ url_for('turno.listar') }}">
-                            Turnos
-                        </a>
-                    </li>
+                    {% endfor %}
                 </ul>
             </div>
-        </div>
 
+        </div>
     </nav>
 
-    <div>
+    <main class="container py-4 py-md-5">
         {% block contenido %}
         {% endblock %}
-    </div>
+    </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+            crossorigin="anonymous"></script>
 </body>
 </html>

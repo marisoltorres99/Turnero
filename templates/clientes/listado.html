@@ -1,70 +1,56 @@
 {% extends "base.html" %}
+{% import "macros.html" as ui %}
 
 {% block contenido %}
 
-<h1>Clientes</h1>
+{% set activos = clientes|selectattr("activo")|list|length %}
+{{ ui.encabezado("Clientes", "Activos: " ~ activos ~ " de " ~ clientes|length if clientes else None,
+                 url_for('cliente.nuevo'), "Nuevo cliente") }}
 
-<a href="{{ url_for('cliente.nuevo') }}">Nuevo Cliente</a>
+{% if clientes %}
 
-<div>
-
-    {% if clientes %}
-
-    <table>
-
-        <tr>
-            <th>ID</th>
-            <th>Nombre</th>
-            <th>Apellido</th>
-            <th>Teléfono</th>
-            <th>Email</th>
-            <th>Acciones</th>
-        </tr>
-
-        {% for c in clientes %}
-
-        <tr>
-
-            <td>{{ c.id }}</td>
-
-            <td>{{ c.nombre }}</td>
-
-            <td>{{ c.apellido }}</td>
-
-            <td>{{ c.telefono }}</td>
-
-            <td>{{ c.email }}</td>
-
-            <td>
-            <a href="{{ url_for('cliente.editar', id=c.id) }}">Editar</a>
-            
-            {% if c.activo %}
-
-            <form method="POST" action="{{ url_for('cliente.desactivar', id=c.id) }}" style="display:inline;">
-                <button type="submit">Desactivar</button>
-            </form>
-
-            {% else %}
-
-            <form method="POST" action="{{ url_for('cliente.activar', id=c.id) }}" style="display:inline;">
-                <button type="submit">Activar</button>
-            </form>
-
-            {% endif %}
-            </td>
-
-        </tr>
-
-        {% endfor %}
-
-    </table>
-
-    {% else %}
-
-    <p>No hay clientes registrados.</p>
-
-    {% endif %}
-
+<div class="card">
+    <div class="table-responsive">
+        <table class="table tabla-turnero tabla-apilable mb-0">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Email</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in clientes %}
+                <tr class="{% if not c.activo %}fila-inactiva{% endif %}">
+                    <td class="celda-principal">
+                        {{ c.nombre }} {{ c.apellido }}
+                        {% if not c.activo %}{{ ui.badge_inactivo() }}{% endif %}
+                    </td>
+                    <td data-label="Teléfono">{{ c.telefono or "—" }}</td>
+                    <td data-label="Email" class="text-break">{{ c.email }}</td>
+                    <td class="celda-acciones text-end">
+                        <div class="d-inline-flex gap-1">
+                            {{ ui.boton_editar(url_for('cliente.editar', id=c.id)) }}
+                            {% if c.activo %}
+                                {{ ui.boton_post(url_for('cliente.desactivar', id=c.id), "bi-pause-circle", "Desactivar",
+                                                 "¿Desactivar a " ~ c.nombre ~ " " ~ c.apellido ~ "? No va a aparecer al agendar turnos.") }}
+                            {% else %}
+                                {{ ui.boton_post(url_for('cliente.activar', id=c.id), "bi-play-circle", "Activar") }}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
+
+{% else %}
+
+{{ ui.estado_vacio("bi-people", "Todavía no hay clientes registrados.", url_for('cliente.nuevo'), "Agregar el primero") }}
+
+{% endif %}
 
 {% endblock %}

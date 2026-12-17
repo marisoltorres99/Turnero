@@ -70,13 +70,13 @@ def _verificar_fecha_pasada(fecha_hora):
 
 @turnos_bp.route("/")
 def listar():
-    turnos = Turno.query.all()
+    turnos = Turno.query.order_by(Turno.fecha_hora.desc()).all()
     return render_template("turnos/listado.html", turnos=turnos)
 
 @turnos_bp.route("/nuevo", methods=["GET", "POST"])
 def nuevo():
-    clientes = Cliente.query.filter_by(activo=True).all()
-    servicios = Servicio.query.filter_by(activo=True).all()
+    clientes = Cliente.query.filter_by(activo=True).order_by(Cliente.apellido, Cliente.nombre).all()
+    servicios = Servicio.query.filter_by(activo=True).order_by(Servicio.nombre).all()
 
     if request.method == "POST":
         fecha_hora = datetime.strptime(request.form["fecha_hora"], "%Y-%m-%dT%H:%M")
@@ -86,8 +86,16 @@ def nuevo():
 
         error = _verificar_fecha_pasada(fecha_hora) or _verificar_superposicion(fecha_hora, cliente_id, servicio_id)
         if error:
+            # Turno transitorio solo para volver a mostrar lo que se cargo.
+            datos_enviados = Turno(
+                fecha_hora=fecha_hora,
+                observaciones=observaciones,
+                cliente_id=int(cliente_id),
+                servicio_id=int(servicio_id),
+            )
             return render_template(
-                "turnos/form.html", clientes=clientes, servicios=servicios, error=error,
+                "turnos/form.html", turno=datos_enviados, es_nuevo=True,
+                clientes=clientes, servicios=servicios, error=error,
             )
 
         nuevo = Turno(
@@ -111,8 +119,14 @@ def editar(id):
     if not turno:
         return "Turno no encontrado"
 
-    clientes = Cliente.query.filter_by(activo=True).all()
-    servicios = Servicio.query.filter_by(activo=True).all()
+    # Ademas de los activos, se incluyen el cliente y el servicio actuales del turno aunque esten
+    # inactivos; si no, el select elegiria otro sin avisar al guardar.
+    clientes = Cliente.query.filter(
+        db.or_(Cliente.activo.is_(True), Cliente.id == turno.cliente_id)
+    ).order_by(Cliente.apellido, Cliente.nombre).all()
+    servicios = Servicio.query.filter(
+        db.or_(Servicio.activo.is_(True), Servicio.id == turno.servicio_id)
+    ).order_by(Servicio.nombre).all()
 
     if request.method == "POST":
         fecha_hora = datetime.strptime(request.form["fecha_hora"], "%Y-%m-%dT%H:%M")

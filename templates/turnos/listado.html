@@ -1,61 +1,64 @@
 {% extends "base.html" %}
+{% import "macros.html" as ui %}
 
 {% block contenido %}
 
-<h1>Turnos</h1>
+{{ ui.encabezado("Turnos", turnos|length ~ (" turno registrado" if turnos|length == 1 else " turnos registrados") if turnos else None,
+                 url_for('turno.nuevo'), "Nuevo turno") }}
 
-<a href="{{ url_for('turno.nuevo') }}">Nuevo Turno</a>
+{% if turnos %}
 
-<div>
-
-    {% if turnos %}
-
-    <table>
-
-        <tr>
-            <th>ID</th>
-            <th>Fecha Y Hora</th>
-            <th>Estado</th>
-            <th>Observaciones</th>
-            <th>Acciones</th>
-        </tr>
-
-        {% for t in turnos %}
-
-        <tr>
-
-            <td>{{ t.id }}</td>
-
-            <td>{{ t.fecha_hora }}</td>
-
-            <td>{{ t.estado }}</td>
-
-            <td>{{ t.observaciones }}</td>
-
-            <td>
-            <a href="{{ url_for('turno.editar', id=t.id) }}">Editar</a>
-
-            {% if t.estado != "Cancelado" %}
-
-            <form method="POST" action="{{ url_for('turno.cancelar', id=t.id) }}" style="display:inline;">
-                <button type="submit">Cancelar</button>
-            </form>
-
-            {% endif %}
-            </td>
-
-        </tr>
-
-        {% endfor %}
-
-    </table>
-
-    {% else %}
-
-    <p>No hay turnos registrados.</p>
-
-    {% endif %}
-
+<div class="card">
+    <div class="table-responsive">
+        <table class="table tabla-turnero tabla-apilable mb-0">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Servicio</th>
+                    <th>Estado</th>
+                    <th>Observaciones</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in turnos %}
+                <tr class="{% if t.estado == 'Cancelado' %}fila-inactiva{% endif %}">
+                    <td class="celda-principal text-nowrap">
+                        {{ t.fecha_hora.strftime('%d/%m/%Y') }}
+                        <span class="text-body-secondary ms-1">{{ t.fecha_hora.strftime('%H:%M') }} h</span>
+                    </td>
+                    <td data-label="Cliente">{{ t.cliente.nombre }} {{ t.cliente.apellido }}</td>
+                    <td data-label="Servicio">
+                        {{ t.servicio.nombre }}
+                        <span class="text-body-secondary small">· {{ t.servicio.duracion_minutos|duracion }}</span>
+                    </td>
+                    <td data-label="Estado">{{ ui.badge_estado(t.estado) }}</td>
+                    <td data-label="Observaciones" class="celda-observaciones text-body-secondary">
+                        {% if t.observaciones %}
+                            <span title="{{ t.observaciones }}">{{ t.observaciones }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="celda-acciones text-end">
+                        <div class="d-inline-flex gap-1">
+                            {{ ui.boton_editar(url_for('turno.editar', id=t.id)) }}
+                            {% if t.estado != "Cancelado" %}
+                                {{ ui.boton_post(url_for('turno.cancelar', id=t.id), "bi-x-circle", "Cancelar",
+                                                 "¿Cancelar el turno de " ~ t.cliente.nombre ~ " del " ~ t.fecha_hora.strftime('%d/%m') ~ "?") }}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
+
+{% else %}
+
+{{ ui.estado_vacio("bi-calendar-heart", "Todavía no hay turnos agendados.", url_for('turno.nuevo'), "Agendar el primero") }}
+
+{% endif %}
 
 {% endblock %}

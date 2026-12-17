@@ -6,7 +6,7 @@ cliente_bp = Blueprint("cliente", __name__, url_prefix="/clientes")
 
 @cliente_bp.route("/")
 def listar():
-    clientes = Cliente.query.all()
+    clientes = Cliente.query.order_by(Cliente.activo.desc(), Cliente.apellido, Cliente.nombre).all()
     return render_template("clientes/listado.html", clientes=clientes)
 
 @cliente_bp.route("/nuevo", methods=["GET", "POST"])

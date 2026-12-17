@@ -1,41 +1,42 @@
 {% extends "base.html" %}
+{% import "macros.html" as ui %}
 
 {% block contenido %}
 
-<h1>
-    {% if cliente %}
-        Editar cliente
-    {% else %}
-        Nuevo cliente
-    {% endif %}
-</h1>
+{% call ui.tarjeta_formulario(
+        "Editar cliente" if cliente else "Nuevo cliente",
+        cliente.nombre ~ " " ~ cliente.apellido if cliente else "Cargá los datos de contacto del cliente.",
+        url_for('cliente.listar'), "Volver a clientes") %}
 
-<form method="POST">
-
-    <div>
-        <label>Nombre</label>
-        <input type="text" name="nombre" value="{{ cliente.nombre if cliente else '' }}" required>
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input type="text" class="form-control" id="nombre" name="nombre" autocomplete="given-name"
+                   value="{{ cliente.nombre if cliente else '' }}" required autofocus>
+        </div>
+        <div class="col-sm-6">
+            <label for="apellido" class="form-label">Apellido</label>
+            <input type="text" class="form-control" id="apellido" name="apellido" autocomplete="family-name"
+                   value="{{ cliente.apellido if cliente else '' }}" required>
+        </div>
+        <div class="col-sm-6">
+            <label for="telefono" class="form-label">Teléfono <span class="opcional">(opcional)</span></label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="tel" class="form-control" id="telefono" name="telefono" autocomplete="tel"
+                       value="{{ cliente.telefono or '' if cliente else '' }}" placeholder="11 5555-1234">
+            </div>
+        </div>
+        <div class="col-sm-6">
+            <label for="email" class="form-label">Email</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control" id="email" name="email" autocomplete="email"
+                       value="{{ cliente.email if cliente else '' }}" placeholder="nombre@correo.com" required>
+            </div>
+        </div>
     </div>
 
-    <div>
-        <label>Apellido</label>
-        <input type="text" name="apellido" value="{{ cliente.apellido if cliente else '' }}" required>
-    </div>
-
-    <div>
-        <label>Teléfono</label>
-        <input type="text" name="telefono" value="{{ cliente.telefono if cliente else '' }}">
-    </div>
-
-    <div>
-        <label>Email</label>
-        <input type="email" name="email" value="{{ cliente.email if cliente else '' }}" required>
-    </div>
-
-    <button type="submit">
-        Guardar
-    </button>
-
-</form>
+{% endcall %}
 
 {% endblock %}
