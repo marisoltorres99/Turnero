@@ -16,14 +16,15 @@
 {# ---------- Indicadores ---------- #}
 <div class="row g-3 mb-4">
     {% set indicadores = [
-        ("bi-calendar-heart", "Turnos de hoy", turnos_hoy|length, "indicador-rosa"),
-        ("bi-hourglass-split", "Por confirmar", por_confirmar, "indicador-ambar"),
-        ("bi-cash-coin", "Ingreso estimado hoy", ingreso_estimado_hoy|moneda, "indicador-menta"),
-        ("bi-people", "Clientes activos", cantidad_clientes, "indicador-lavanda"),
+        ("bi-calendar-heart", "Turnos de hoy", turnos_hoy|length, "indicador-rosa", url_for('turno.listar', periodo='hoy')),
+        ("bi-hourglass-split", "Por confirmar", por_confirmar, "indicador-ambar", url_for('turno.listar', periodo='proximos', estado='Pendiente')),
+        ("bi-cash-coin", "Ingreso estimado hoy", ingreso_estimado_hoy|moneda, "indicador-menta", None),
+        ("bi-people", "Clientes activos", cantidad_clientes, "indicador-lavanda", url_for('cliente.listar')),
     ] %}
-    {% for icono, etiqueta, valor, color in indicadores %}
+    {% for icono, etiqueta, valor, color, url in indicadores %}
     <div class="col-6 col-lg-3">
-        <div class="card indicador h-100">
+        <div class="card indicador h-100{% if url %} indicador-link{% endif %}">
+            {% if url %}<a href="{{ url }}" class="stretched-link" aria-label="Ver {{ etiqueta|lower }}"></a>{% endif %}
             <div class="card-body d-flex align-items-center gap-3">
                 <span class="indicador-icono {{ color }}"><i class="bi {{ icono }}"></i></span>
                 <div class="min-w-0">

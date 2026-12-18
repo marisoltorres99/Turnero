@@ -4,7 +4,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, abort
 from models.turno import Turno
 from models.cliente import Cliente
 from models.servicio import Servicio
-from models.estados_turno import EstadoTurno, ESTADOS_ACTIVOS
+from models.estados_turno import EstadoTurno, ESTADOS, ESTADOS_ACTIVOS
 from models.db import db
 
 turnos_bp = Blueprint("turno", __name__, url_prefix="/turnos")
@@ -68,10 +68,58 @@ def _verificar_fecha_pasada(fecha_hora):
 
     return None
 
+PERIODOS = {
+    "hoy": "Hoy",
+    "proximos": "Próximos",
+    "pasados": "Pasados",
+    "todos": "Todos",
+}
+PERIODO_POR_DEFECTO = "proximos"
+
+def _filtrar_periodo(query, periodo, ahora):
+    """Aplica el filtro de periodo y el orden que le corresponde."""
+    if periodo == "hoy":
+        inicio_dia = datetime.combine(ahora.date(), datetime.min.time())
+        return query.filter(
+            Turno.fecha_hora >= inicio_dia,
+            Turno.fecha_hora < inicio_dia + timedelta(days=1),
+        ).order_by(Turno.fecha_hora)
+    if periodo == "proximos":
+        return query.filter(Turno.fecha_hora >= ahora).order_by(Turno.fecha_hora)
+    if periodo == "pasados":
+        return query.filter(Turno.fecha_hora < ahora).order_by(Turno.fecha_hora.desc())
+    return query.order_by(Turno.fecha_hora.desc())
+
 @turnos_bp.route("/")
 def listar():
-    turnos = Turno.query.order_by(Turno.fecha_hora.desc()).all()
-    return render_template("turnos/listado.html", turnos=turnos)
+    periodo = request.args.get("periodo", PERIODO_POR_DEFECTO)
+    if periodo not in PERIODOS:
+        periodo = PERIODO_POR_DEFECTO
+
+    estado = request.args.get("estado", "")
+    if estado not in ESTADOS:
+        estado = ""
+
+    ahora = datetime.now()
+    query = Turno.query
+    if estado:
+        query = query.filter(Turno.estado == estado)
+
+    turnos = _filtrar_periodo(query, periodo, ahora).all()
+    # Cantidad por periodo (respetando el estado elegido) para mostrar en cada pestaña.
+    conteos = {clave: _filtrar_periodo(query, clave, ahora).count() for clave in PERIODOS}
+    hay_turnos = db.session.query(Turno.id).first() is not None
+
+    return render_template(
+        "turnos/listado.html",
+        turnos=turnos,
+        periodo=periodo,
+        estado=estado,
+        periodos=PERIODOS,
+        estados=ESTADOS,
+        conteos=conteos,
+        hay_turnos=hay_turnos,
+    )
 
 @turnos_bp.route("/nuevo", methods=["GET", "POST"])
 def nuevo():
@@ -177,6 +225,11 @@ def cancelar(id):
     turno.estado = EstadoTurno.CANCELADO
 
     db.session.commit()
+
+    # Volver al listado con los mismos filtros; solo se aceptan rutas del listado de turnos.
+    volver = request.form.get("volver", "")
+    if volver.startswith("/turnos/"):
+        return redirect(volver)
 
     return redirect(url_for("turno.listar"))
 

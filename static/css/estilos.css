@@ -535,3 +535,84 @@ strong, b {
     font-size: 0.8rem;
     color: var(--texto-suave);
 }
+
+/* ---------- Filtros del listado de turnos ---------- */
+
+.filtros-periodo {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background-color: #FFFFFF;
+    border: 1px solid var(--rosa-100);
+    border-radius: 999px;
+    scrollbar-width: none;
+}
+
+.filtros-periodo::-webkit-scrollbar {
+    display: none;
+}
+
+.filtros-periodo .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+}
+
+.filtros-periodo .nav-link:hover {
+    color: var(--rosa-700);
+    background-color: var(--rosa-50);
+}
+
+.filtros-periodo .nav-link.active {
+    color: var(--rosa-800);
+    background-color: var(--rosa-100);
+    font-weight: 500;
+}
+
+.filtro-conteo {
+    font-size: 0.72rem;
+    font-weight: 500;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    text-align: center;
+    background-color: var(--rosa-50);
+    color: var(--texto-suave);
+}
+
+.filtros-periodo .nav-link.active .filtro-conteo {
+    background-color: #FFFFFF;
+    color: var(--rosa-700);
+}
+
+.filtro-estado .form-select {
+    min-width: 9.5rem;
+    border-radius: 999px;
+}
+
+@media (max-width: 575.98px) {
+    .filtros-periodo,
+    .filtro-estado {
+        width: 100%;
+    }
+
+    .filtro-estado .form-select {
+        flex-grow: 1;
+    }
+}
+
+/* Indicadores del dashboard que llevan a un listado */
+.indicador-link {
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.indicador-link:hover {
+    border-color: var(--rosa-200);
+    box-shadow: 0 4px 16px rgba(181, 74, 114, 0.1);
+}

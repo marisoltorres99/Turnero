@@ -3,8 +3,37 @@
 
 {% block contenido %}
 
-{{ ui.encabezado("Turnos", turnos|length ~ (" turno registrado" if turnos|length == 1 else " turnos registrados") if turnos else None,
-                 url_for('turno.nuevo'), "Nuevo turno") }}
+{{ ui.encabezado("Turnos", "Agenda de turnos de la estética" if hay_turnos else None, url_for('turno.nuevo'), "Nuevo turno") }}
+
+{% if hay_turnos %}
+<div class="filtros d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <nav class="nav nav-pills filtros-periodo" aria-label="Período">
+        {% for clave, nombre in periodos.items() %}
+        <a class="nav-link {% if clave == periodo %}active{% endif %}"
+           href="{{ url_for('turno.listar', periodo=clave, estado=estado or None) }}"
+           {% if clave == periodo %}aria-current="page"{% endif %}>
+            {{ nombre }}<span class="filtro-conteo">{{ conteos[clave] }}</span>
+        </a>
+        {% endfor %}
+    </nav>
+
+    <form method="GET" action="{{ url_for('turno.listar') }}" class="filtro-estado d-flex align-items-center gap-2">
+        <input type="hidden" name="periodo" value="{{ periodo }}">
+        <label for="filtro-estado" class="small text-body-secondary text-nowrap mb-0">
+            <i class="bi bi-funnel me-1"></i>Estado
+        </label>
+        <select id="filtro-estado" name="estado" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Todos</option>
+            {% for e in estados %}
+            <option value="{{ e }}" {% if e == estado %}selected{% endif %}>{{ e }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-primary">Filtrar</button></noscript>
+    </form>
+
+</div>
+{% endif %}
 
 {% if turnos %}
 
@@ -44,7 +73,8 @@
                             {{ ui.boton_editar(url_for('turno.editar', id=t.id)) }}
                             {% if t.estado != "Cancelado" %}
                                 {{ ui.boton_post(url_for('turno.cancelar', id=t.id), "bi-x-circle", "Cancelar",
-                                                 "¿Cancelar el turno de " ~ t.cliente.nombre ~ " del " ~ t.fecha_hora.strftime('%d/%m') ~ "?") }}
+                                                 "¿Cancelar el turno de " ~ t.cliente.nombre ~ " del " ~ t.fecha_hora.strftime('%d/%m') ~ "?",
+                                                 volver=request.full_path) }}
                             {% endif %}
                         </div>
                     </td>
@@ -52,6 +82,18 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+</div>
+
+{% elif hay_turnos %}
+
+<div class="card estado-vacio text-center">
+    <div class="card-body py-5">
+        <span class="estado-vacio-icono"><i class="bi bi-search"></i></span>
+        <p class="text-body-secondary mt-3 mb-4">
+            No hay turnos {{ periodos[periodo]|lower if periodo != "todos" else "" }}{% if estado %} en estado {{ estado|lower }}{% endif %}.
+        </p>
+        <a href="{{ url_for('turno.listar', periodo='todos') }}" class="btn btn-outline-primary">Ver todos los turnos</a>
     </div>
 </div>
 

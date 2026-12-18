@@ -37,9 +37,10 @@
 {% endmacro %}
 
 {# Boton que envia un POST (activar, desactivar, cancelar). Si se pasa confirmar, pide confirmacion antes. #}
-{% macro boton_post(url, icono, texto, confirmar=None) %}
+{% macro boton_post(url, icono, texto, confirmar=None, volver=None) %}
 <form method="POST" action="{{ url }}" class="d-inline"
       {% if confirmar %}onsubmit='return confirm({{ confirmar|tojson }});'{% endif %}>
+    {% if volver %}<input type="hidden" name="volver" value="{{ volver }}">{% endif %}
     <button type="submit" class="btn btn-sm btn-outline-primary" title="{{ texto }}">
         <i class="bi {{ icono }}"></i><span class="d-md-none d-lg-inline ms-1">{{ texto }}</span>
     </button>
