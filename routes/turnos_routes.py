@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 
-from flask import Blueprint, render_template, request, redirect, url_for, abort
+from flask import Blueprint, render_template, request, redirect, url_for, abort, flash
 from models.turno import Turno
 from models.cliente import Cliente
 from models.servicio import Servicio
@@ -156,6 +156,12 @@ def nuevo():
         db.session.add(nuevo)
         db.session.commit()
 
+        flash(
+            f"Turno agendado: {nuevo.cliente.nombre} {nuevo.cliente.apellido}, "
+            f"{nuevo.servicio.nombre}, el {nuevo.fecha_hora:%d/%m} a las {nuevo.fecha_hora:%H:%M}.",
+            "exito",
+        )
+
         return redirect(url_for("turno.listar"))
 
     return render_template("turnos/form.html", clientes=clientes, servicios=servicios)
@@ -211,6 +217,8 @@ def editar(id):
 
         db.session.commit()
 
+        flash(f"Turno de {turno.cliente.nombre} {turno.cliente.apellido} actualizado.", "exito")
+
         return redirect(url_for("turno.listar"))
 
     return render_template("turnos/form.html", turno=turno, clientes=clientes, servicios=servicios)
@@ -225,6 +233,8 @@ def cancelar(id):
     turno.estado = EstadoTurno.CANCELADO
 
     db.session.commit()
+
+    flash(f"Turno de {turno.cliente.nombre} {turno.cliente.apellido} del {turno.fecha_hora:%d/%m} cancelado.", "aviso")
 
     # Volver al listado con los mismos filtros; solo se aceptan rutas del listado de turnos.
     volver = request.form.get("volver", "")

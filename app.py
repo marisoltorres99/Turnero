@@ -1,3 +1,4 @@
+import os
 from datetime import date, datetime, timedelta
 
 from flask import Flask, render_template
@@ -16,6 +17,8 @@ app = Flask(__name__)
 
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///turnero.db"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+# Necesaria para la sesion (mensajes flash). En produccion definir la variable de entorno SECRET_KEY.
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "turnero-solo-desarrollo")
 
 db.init_app(app)
 

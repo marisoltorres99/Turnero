@@ -616,3 +616,57 @@ strong, b {
     border-color: var(--rosa-200);
     box-shadow: 0 4px 16px rgba(181, 74, 114, 0.1);
 }
+
+/* ---------- Mensajes de confirmacion (toasts) ---------- */
+
+.contenedor-mensajes {
+    top: 4.5rem;              /* debajo de la barra de navegacion */
+    z-index: 1090;
+}
+
+.mensaje {
+    --bs-toast-max-width: 24rem;
+    --bs-toast-font-size: 0.9rem;
+    --bs-toast-bg: #FFFFFF;
+    --bs-toast-border-color: var(--rosa-100);
+    --bs-toast-border-radius: var(--bs-border-radius);
+    --bs-toast-box-shadow: 0 8px 24px rgba(181, 74, 114, 0.12);
+    border-left-width: 4px;
+}
+
+.mensaje-exito {
+    border-left-color: var(--menta-700);
+}
+
+.mensaje-exito .mensaje-icono {
+    color: var(--menta-700);
+}
+
+.mensaje-aviso {
+    border-left-color: var(--rosa-600);
+}
+
+.mensaje-aviso .mensaje-icono {
+    color: var(--rosa-600);
+}
+
+.mensaje-icono {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.btn-close-sm {
+    font-size: 0.7rem;
+}
+
+@media (max-width: 575.98px) {
+    .contenedor-mensajes {
+        left: 0;
+        width: 100%;
+    }
+
+    .mensaje {
+        width: 100%;
+        max-width: none;
+    }
+}

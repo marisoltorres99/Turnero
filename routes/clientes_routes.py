@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, request, redirect, url_for, abort
+from flask import Blueprint, render_template, request, redirect, url_for, abort, flash
 from models.cliente import Cliente
 from models.db import db
 
@@ -22,6 +22,8 @@ def nuevo():
         db.session.add(nuevo)
         db.session.commit()
 
+        flash(f"Se agregó a {nuevo.nombre} {nuevo.apellido} como cliente.", "exito")
+
         return redirect(url_for("cliente.listar"))
     
     return render_template("clientes/form.html")
@@ -41,6 +43,8 @@ def editar(id):
 
         db.session.commit()
 
+        flash(f"Cambios guardados en {cliente.nombre} {cliente.apellido}.", "exito")
+
         return redirect(url_for("cliente.listar"))
 
     return render_template("clientes/form.html", cliente=cliente)
@@ -56,6 +60,8 @@ def desactivar(id):
 
     db.session.commit()
 
+    flash(f"Se desactivó a {cliente.nombre} {cliente.apellido}.", "aviso")
+
     return redirect(url_for("cliente.listar"))
 
 @cliente_bp.route("/activar/<int:id>", methods=["POST"])
@@ -68,6 +74,8 @@ def activar(id):
     cliente.activo = True
 
     db.session.commit()
+
+    flash(f"Se reactivó a {cliente.nombre} {cliente.apellido}.", "exito")
 
     return redirect(url_for("cliente.listar"))
 

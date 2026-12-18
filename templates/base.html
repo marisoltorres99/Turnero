@@ -59,6 +59,24 @@
         </div>
     </nav>
 
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+    <div class="toast-container contenedor-mensajes position-fixed end-0 p-3">
+        {% for categoria, mensaje in mensajes %}
+        <div class="toast mensaje mensaje-{{ categoria }}" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="5000">
+            <div class="d-flex align-items-center">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i class="bi {{ 'bi-info-circle-fill' if categoria == 'aviso' else 'bi-check-circle-fill' }} mensaje-icono"></i>
+                    <span>{{ mensaje }}</span>
+                </div>
+                <button type="button" class="btn-close btn-close-sm me-2 ms-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
     <main class="container py-4 py-md-5">
         {% block contenido %}
         {% endblock %}
@@ -67,5 +85,11 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
             integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
             crossorigin="anonymous"></script>
+    <script>
+        // Muestra los mensajes de confirmacion; se ocultan solos a los 5 segundos.
+        document.querySelectorAll(".contenedor-mensajes .toast").forEach(function (el) {
+            bootstrap.Toast.getOrCreateInstance(el).show();
+        });
+    </script>
 </body>
 </html>
