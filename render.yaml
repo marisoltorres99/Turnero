@@ -1,0 +1,13 @@
+# Blueprint de Render: https://render.com/docs/blueprint-spec
+# El disco de Render es temporal: en cada deploy o reinicio la base SQLite arranca vacia
+# y seed.py vuelve a cargar los datos de ejemplo.
+services:
+  - type: web
+    name: turnero
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app app db upgrade && python seed.py && gunicorn app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true

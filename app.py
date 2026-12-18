@@ -15,7 +15,11 @@ from models.db import db
 
 app = Flask(__name__)
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///turnero.db"
+# Por defecto SQLite en instance/turnero.db; DATABASE_URL permite usar otra base (por ejemplo Postgres).
+database_url = os.environ.get("DATABASE_URL", "sqlite:///turnero.db")
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql://", 1)
+app.config["SQLALCHEMY_DATABASE_URI"] = database_url
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 # Necesaria para la sesion (mensajes flash). En produccion definir la variable de entorno SECRET_KEY.
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "turnero-solo-desarrollo")
